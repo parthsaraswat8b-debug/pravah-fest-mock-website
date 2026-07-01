@@ -1,0 +1,41 @@
+/* Admin dashboard specific styles, layered on top of style.css */
+
+.admin-body { background: var(--void); min-height: 100vh; }
+.admin-tag { color: var(--ash); font-size: 0.8rem; letter-spacing: 0.2em; margin-left: 0.5rem; }
+
+.admin-login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;
+  background: radial-gradient(ellipse at 50% 30%, rgba(138,3,3,0.15), transparent 60%), #0a0a0c;
+}
+.login-card {
+  width: 100%; max-width: 420px; background: rgba(22,22,26,0.6); backdrop-filter: blur(16px);
+  border: 1px solid rgba(196,30,58,0.3); border-radius: 6px; padding: 2.5rem; text-align: center;
+}
+.login-card .input-group { align-items: center; }
+.back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ash); font-size: 0.85rem; }
+.back-link:hover { color: var(--glow); }
+
+#adminDashboard .noir-navbar { position: relative; margin-bottom: 1.5rem; backdrop-filter: none; background: #0d0d0f; border-bottom: 1px solid rgba(196,30,58,0.25); }
+#adminDashboard .btn-enter { padding: 0.5rem 1.2rem; font-size: 0.8rem; }
+
+.per-event-stat {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(196,30,58,0.15); border-radius: var(--radius);
+  padding: 0.8rem 1rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-type); font-size: 0.8rem;
+}
+.per-event-stat b { color: var(--glow); font-family: var(--font-display); font-size: 1.3rem; }
+
+.admin-table { color: var(--paper); font-size: 0.9rem; }
+.admin-table thead { background: rgba(196,30,58,0.1); }
+.admin-table th { font-family: var(--font-type); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ash); border-color: rgba(196,30,58,0.15); white-space: nowrap; }
+.admin-table td { border-color: rgba(196,30,58,0.1); vertical-align: middle; white-space: nowrap; }
+.admin-table tbody tr:hover { background: rgba(196,30,58,0.06); }
+.table-action-btn {
+  background: none; border: 1px solid rgba(217,208,193,0.3); color: var(--paper); width: 32px; height: 32px;
+  border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; margin-right: 0.3rem; transition: all var(--transition);
+}
+.table-action-btn:hover { border-color: var(--glow); color: var(--glow); }
+.table-action-btn.danger:hover { border-color: #ff4d5e; color: #ff4d5e; background: rgba(255,77,94,0.1); }
+
+@media (max-width: 767px) {
+  .login-card { padding: 1.8rem; }
+}

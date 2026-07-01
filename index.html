@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PRAVAH 2026 — Every Choice Has Consequences</title>
+<meta name="description" content="PRAVAH 2026 — the college fest where every choice has consequences. Register for Coding, Hackathon, BGMI, Valorant, Chess, Dance, and more. A noir-inspired interactive experience.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="PRAVAH 2026">
+<meta property="og:description" content="Every Choice Has Consequences. Register now for PRAVAH 2026.">
+<meta property="og:type" content="website">
+
+<!-- Fonts: Bebas Neue (poster display), Special Elite (typewriter/case-file), Barlow Condensed (body/UI) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=Barlow+Condensed:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<!-- Bootstrap 5 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ LOADING SCREEN ============ -->
+<div id="loading-screen" aria-hidden="true">
+  <div class="loader-wrap">
+    <svg class="revolver-cylinder" viewBox="0 0 200 200" width="140" height="140">
+      <circle cx="100" cy="100" r="86" class="cyl-outer"/>
+      <circle cx="100" cy="100" r="20" class="cyl-hub"/>
+      <g class="cyl-chambers">
+        <circle cx="100" cy="30"  r="14"/>
+        <circle cx="160" cy="65"  r="14"/>
+        <circle cx="160" cy="135" r="14"/>
+        <circle cx="100" cy="170" r="14"/>
+        <circle cx="40"  cy="135" r="14"/>
+        <circle cx="40"  cy="65"  r="14"/>
+      </g>
+    </svg>
+    <p class="loader-text">LOADING THE CASE FILE<span class="dots">...</span></p>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  </div>
+</div>
+
+<!-- ============ AMBIENT FX LAYERS ============ -->
+<canvas id="rain-canvas" aria-hidden="true"></canvas>
+<canvas id="cursor-trail" aria-hidden="true"></canvas>
+<div id="smoke-layer" aria-hidden="true"></div>
+<div id="lightning-flash" aria-hidden="true"></div>
+<div id="film-grain" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar navbar-expand-lg noir-navbar fixed-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand" href="#home">
+      <span class="brand-mark">P</span>RAVAH
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="custom-toggler-icon"><i class="bi bi-list"></i></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link" href="#home" data-narrate="Home. Where the story begins.">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#events" data-narrate="Events. Ten cases. Ten choices.">Events</a></li>
+        <li class="nav-item"><a class="nav-link" href="#register" data-narrate="Registration. Put your name on record.">Register</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin.html" data-narrate="Restricted. Investigators only.">Registered Candidates</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about" data-narrate="About the operation.">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact" data-narrate="Need to reach us? Contact.">Contact</a></li>
+        <li class="nav-item ms-lg-3 d-flex align-items-center gap-2 nav-controls">
+          <button id="musicToggle" class="icon-toggle-btn" type="button" aria-pressed="false" title="Background music (off)">
+            <i class="bi bi-music-note"></i>
+          </button>
+          <button id="narratorToggle" class="icon-toggle-btn" type="button" aria-pressed="true" title="Narrator voice (on)">
+            <i class="bi bi-mic-fill"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header id="home" class="hero-section">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-fog"></div>
+
+  <!-- Original noir silhouette, built from layered SVG shapes -->
+  <div class="hero-silhouette" aria-hidden="true">
+    <svg viewBox="0 0 400 560" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ff1f3d" stop-opacity="0.9"/>
+          <stop offset="18%" stop-color="#ff1f3d" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <!-- coat flap left (wind) -->
+      <path class="coat-flap-left" d="M120 260 C 60 320, 40 420, 70 540 L 140 540 C 120 460, 130 340, 165 270 Z"/>
+      <!-- legs -->
+      <path d="M150 430 L 145 545 L 190 545 L 195 440 Z"/>
+      <path d="M215 440 L 220 545 L 265 545 L 250 430 Z"/>
+      <!-- coat body -->
+      <path d="M140 250 C 135 320 130 390 150 440 L 260 440 C 280 390 275 320 268 250 C 260 210 150 210 140 250 Z"/>
+      <!-- collar popped -->
+      <path d="M148 235 L 175 270 L 165 210 Z"/>
+      <path d="M258 235 L 233 270 L 245 210 Z"/>
+      <!-- shoulders/coat top -->
+      <path d="M138 250 C 145 200 260 200 268 250 C 250 225 158 225 138 250 Z"/>
+      <!-- neck -->
+      <rect x="188" y="185" width="26" height="35"/>
+      <!-- head -->
+      <circle cx="201" cy="165" r="34"/>
+      <!-- fedora brim -->
+      <path d="M150 150 C 160 130 245 130 254 150 C 270 158 235 162 201 162 C 168 162 133 158 150 150 Z"/>
+      <!-- fedora top -->
+      <path d="M170 150 C 172 118 232 118 234 150 C 220 138 184 138 170 150 Z"/>
+      <!-- fedora band -->
+      <rect x="168" y="146" width="68" height="7"/>
+      <!-- right arm extended, gun in hand -->
+      <path d="M266 260 C 300 268 320 290 330 320 L 316 330 C 305 300 288 285 262 278 Z"/>
+      <g class="gun">
+        <rect x="322" y="308" width="46" height="12" rx="2"/>
+        <rect x="326" y="318" width="10" height="20" rx="2"/>
+      </g>
+      <!-- left arm bent, near coat -->
+      <path d="M144 262 C 118 275 108 305 118 335 L 134 328 C 128 305 136 285 152 275 Z"/>
+      <!-- rim light overlay -->
+      <rect x="0" y="0" width="400" height="560" fill="url(#rim)" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="hero-content container text-center">
+    <p class="eyebrow-tag" data-narrate="Case number twenty twenty-six. Still open.">CASE FILE NO. 2026 — STILL OPEN</p>
+    <h1 class="hero-title">
+      <span class="title-line">PRAVAH</span>
+      <span class="title-year">2026</span>
+    </h1>
+    <p class="hero-subtitle" id="typedSubtitle" aria-live="polite"></p>
+    <a href="#events" class="btn-enter" data-narrate="Every choice has consequences. Step inside.">
+      <span class="btn-enter-label">ENTER THE CITY</span>
+      <span class="btn-enter-glow"></span>
+    </a>
+    <p class="scroll-hint"><i class="bi bi-chevron-double-down"></i> scroll to investigate</p>
+  </div>
+
+  <div class="bullet-hole bh-1" aria-hidden="true"></div>
+  <div class="bullet-hole bh-2" aria-hidden="true"></div>
+  <div class="bullet-hole bh-3" aria-hidden="true"></div>
+</header>
+
+<!-- ============ EVENTS ============ -->
+<section id="events" class="events-section">
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow-tag">OPEN CASE FILES</p>
+      <h2>Choose Your Case</h2>
+      <p class="section-sub">Ten events. Ten different ways this story can end. Pick one — or several — and register before the file gets closed.</p>
+    </div>
+
+    <div class="row g-4" id="eventsGrid">
+      <!-- Cards injected by js/main.js from EVENTS data -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ REGISTER CTA ============ -->
+<section id="register" class="register-cta-section">
+  <div class="container text-center">
+    <p class="eyebrow-tag">LAST CALL</p>
+    <h2>Put Your Name In The Ledger</h2>
+    <p class="section-sub mx-auto">Registration is free and takes two minutes. Choose your event above, or start a general registration below.</p>
+    <button class="btn-enter" id="openGeneralRegister" data-narrate="Every name tells a story.">
+      <span class="btn-enter-label">START REGISTRATION</span>
+      <span class="btn-enter-glow"></span>
+    </button>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="about-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <p class="eyebrow-tag">THE BRIEFING</p>
+        <h2>About PRAVAH</h2>
+        <p class="about-text">PRAVAH is our college's flagship annual fest — a two-day convergence of code, competition, and creativity. What started as a small technical meet has grown into a city-wide reputation: part hackathon, part battleground, part stage.</p>
+        <p class="about-text">This year, we're telling that story differently. Every registration is a case file. Every event is a choice. And every choice, as always, has consequences.</p>
+        <div class="about-stats row g-3 mt-2">
+          <div class="col-6 col-md-3">
+            <div class="stat-box"><span class="stat-num">10+</span><span class="stat-label">Events</span></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-box"><span class="stat-num">48</span><span class="stat-label">Hours</span></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-box"><span class="stat-num">2000+</span><span class="stat-label">Investigators</span></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-box"><span class="stat-num">₹1L+</span><span class="stat-label">In Prizes</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="case-file-card">
+          <div class="case-file-stamp">CLASSIFIED</div>
+          <h3>Evidence Log</h3>
+          <ul class="evidence-list">
+            <li><i class="bi bi-geo-alt-fill"></i> College Main Campus, Grand Auditorium &amp; Grounds</li>
+            <li><i class="bi bi-calendar-event-fill"></i> March 2026 — Two Days</li>
+            <li><i class="bi bi-people-fill"></i> Open to all colleges, teams &amp; solo entrants</li>
+            <li><i class="bi bi-trophy-fill"></i> Cash prizes, trophies &amp; certificates for every event</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <p class="eyebrow-tag">GET IN TOUCH</p>
+        <h2>Contact The Bureau</h2>
+        <p class="section-sub">Questions about an event, a team, or a payment? Leave a message. We read every one.</p>
+        <div class="contact-info mt-4">
+          <p><i class="bi bi-envelope-fill"></i> pravah2026@college.edu</p>
+          <p><i class="bi bi-telephone-fill"></i> +91 98765 43210</p>
+          <p><i class="bi bi-geo-alt-fill"></i> Student Activity Centre, College Campus</p>
+        </div>
+        <div class="social-icons mt-4">
+          <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" aria-label="Twitter / X"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <form id="contactForm" class="noir-form" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="cName">Name</label>
+              <input type="text" class="form-control" id="cName" required>
+              <div class="invalid-feedback">We need a name for the file.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="cEmail">Email</label>
+              <input type="email" class="form-control" id="cEmail" required>
+              <div class="invalid-feedback">That doesn't look like a real email.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="cMessage">Message</label>
+              <textarea class="form-control" id="cMessage" rows="4" required></textarea>
+              <div class="invalid-feedback">Tell us what's on your mind.</div>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn-enter w-100 w-md-auto">
+                <span class="btn-enter-label">SEND MESSAGE</span>
+                <span class="btn-enter-glow"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="noir-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <a class="footer-brand" href="#home"><span class="brand-mark">P</span>RAVAH</a>
+        <p class="footer-tag">Every Choice Has Consequences.</p>
+      </div>
+      <div class="col-md-4">
+        <h6>Navigate</h6>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#register">Register</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h6>Legal</h6>
+        <p class="footer-fine">PRAVAH is an independent college fest experience with an original noir-inspired visual and audio identity. Not affiliated with, endorsed by, or representing any third-party game, film, or studio.</p>
+      </div>
+    </div>
+    <hr>
+    <p class="footer-copy">© 2026 PRAVAH. All rights reserved. Built by the Student Council.</p>
+  </div>
+</footer>
+
+<!-- ============ BACK TO TOP ============ -->
+<button id="backToTop" class="back-to-top" aria-label="Back to top" title="Back to top">
+  <i class="bi bi-arrow-up"></i>
+</button>
+
+<!-- ============ VALKYR SYRINGE COLLECTIBLE ============ -->
+<button id="valkyrSyringe" class="valkyr-syringe" aria-label="Collect the Valkyr Syringe" title="???">
+  <svg viewBox="0 0 60 60" width="46" height="46">
+    <g class="syringe-glow">
+      <rect x="27" y="6" width="6" height="14" rx="2"/>
+      <rect x="20" y="18" width="20" height="26" rx="4"/>
+      <rect x="24" y="22" width="12" height="18" rx="2" class="syringe-liquid"/>
+      <path d="M20 44 L18 54 M30 44 L30 56 M40 44 L42 54" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </g>
+  </svg>
+</button>
+<div id="valkyrOverlay" aria-hidden="true"></div>
+
+<!-- ============ REGISTRATION MODAL ============ -->
+<div class="modal noir-modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow-tag mb-1">OFFICIAL ENTRY FORM</p>
+          <h5 class="modal-title" id="registerModalLabel">Case Registration</h5>
+        </div>
+        <button type="button" class="btn-close-noir" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="registrationForm" class="noir-form" novalidate>
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label" for="fullName">Full Name *</label>
+              <input type="text" class="form-control" id="fullName" name="fullName" required minlength="3">
+              <div class="invalid-feedback">Enter your full name (min 3 characters).</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="collegeName">College Name *</label>
+              <input type="text" class="form-control" id="collegeName" name="collegeName" required>
+              <div class="invalid-feedback">College name is required.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="rollNumber">University Roll Number *</label>
+              <input type="text" class="form-control" id="rollNumber" name="rollNumber" required>
+              <div class="invalid-feedback">Roll number is required.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="email">Email *</label>
+              <input type="email" class="form-control" id="email" name="email" required>
+              <div class="invalid-feedback">Enter a valid email address.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="phone">Phone Number *</label>
+              <input type="tel" class="form-control" id="phone" name="phone" required pattern="[6-9][0-9]{9}" maxlength="10">
+              <div class="invalid-feedback">Enter a valid 10-digit phone number.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="emergencyContact">Emergency Contact *</label>
+              <input type="tel" class="form-control" id="emergencyContact" name="emergencyContact" required pattern="[0-9]{10}" maxlength="10">
+              <div class="invalid-feedback">Enter a valid 10-digit contact number.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="department">Department *</label>
+              <input type="text" class="form-control" id="department" name="department" required placeholder="e.g. Computer Science">
+              <div class="invalid-feedback">Department is required.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label" for="year">Year *</label>
+              <select class="form-select" id="year" name="year" required>
+                <option value="" selected disabled>Select</option>
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option>3rd Year</option>
+                <option>4th Year</option>
+                <option>Postgraduate</option>
+              </select>
+              <div class="invalid-feedback">Select your year.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label" for="gender">Gender *</label>
+              <select class="form-select" id="gender" name="gender" required>
+                <option value="" selected disabled>Select</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+                <option>Prefer not to say</option>
+              </select>
+              <div class="invalid-feedback">Select an option.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="eventSelect">Event Selection *</label>
+              <select class="form-select" id="eventSelect" name="event" required>
+                <option value="" selected disabled>Select an event</option>
+              </select>
+              <div class="invalid-feedback">Choose the event you're registering for.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="teamName">Team Name <span class="opt-tag">optional</span></label>
+              <input type="text" class="form-control" id="teamName" name="teamName">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label" for="teamMembers">Team Members <span class="opt-tag">optional — comma separated</span></label>
+              <input type="text" class="form-control" id="teamMembers" name="teamMembers" placeholder="e.g. Aditi Rao, Kabir Shah">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label" for="notes">Notes <span class="opt-tag">optional</span></label>
+              <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Anything we should know?"></textarea>
+            </div>
+
+            <div class="col-12" id="duplicateWarning" hidden>
+              <div class="alert-noir">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                This roll number / email is already on file for the selected event.
+              </div>
+            </div>
+
+          </div>
+
+          <div class="modal-footer-actions mt-4">
+            <button type="submit" class="btn-enter w-100">
+              <span class="btn-enter-label" id="submitLabel">SUBMIT TO THE RECORD</span>
+              <span class="btn-enter-glow"></span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Success animation -->
+        <div id="successAnimation" class="success-animation" hidden>
+          <div class="stamp-mark">REGISTERED</div>
+          <p class="success-text">Another chapter begins. Check your email for confirmation.</p>
+          <button class="btn-enter" id="closeSuccessBtn"><span class="btn-enter-label">CLOSE FILE</span><span class="btn-enter-glow"></span></button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- narrator audio (silent hint element for autoplay policies) -->
+<audio id="bgMusic" loop preload="none" src="assets/ambient-rain-loop.mp3"></audio>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- App scripts -->
+<script src="js/firebase-config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
